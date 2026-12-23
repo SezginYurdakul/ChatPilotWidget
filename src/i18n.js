@@ -20,7 +20,17 @@ const translations = {
     showOriginal: 'Show original',
     greeting: 'Hi! How can I help you today?',
     conversationClosed: 'This conversation has been closed.',
-    startNewChat: 'Start New Chat'
+    startNewChat: 'Start New Chat',
+    endChat: 'End chat',
+    endChatConfirm: 'End this chat?',
+    endChatYes: 'Yes, end chat',
+    cancel: 'Cancel',
+    youEndedChat: 'You ended the chat.',
+    chatReopened: 'This conversation has been reopened.',
+    rateQuestion: 'How satisfied are you with this chat?',
+    rateLow: 'Not satisfied',
+    rateHigh: 'Very satisfied',
+    rateThanks: 'Thank you for your rating!'
   },
   nl: {
     title: 'Live Chat',
@@ -43,7 +53,17 @@ const translations = {
     showOriginal: 'Toon origineel',
     greeting: 'Hallo! Hoe kan ik u vandaag helpen?',
     conversationClosed: 'Dit gesprek is gesloten.',
-    startNewChat: 'Nieuw Gesprek'
+    startNewChat: 'Nieuw Gesprek',
+    endChat: 'Gesprek beëindigen',
+    endChatConfirm: 'Dit gesprek beëindigen?',
+    endChatYes: 'Ja, beëindigen',
+    cancel: 'Annuleren',
+    youEndedChat: 'Je hebt het gesprek beëindigd.',
+    chatReopened: 'Dit gesprek is heropend.',
+    rateQuestion: 'Hoe tevreden ben je over dit gesprek?',
+    rateLow: 'Niet tevreden',
+    rateHigh: 'Zeer tevreden',
+    rateThanks: 'Bedankt voor je beoordeling!'
   },
   de: {
     title: 'Live-Chat',
@@ -64,7 +84,19 @@ const translations = {
     serviceUnavailable: 'Chat-Service ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.',
     translatedFrom: 'Übersetzt aus',
     showOriginal: 'Original anzeigen',
-    greeting: 'Hallo! Wie kann ich Ihnen heute helfen?'
+    greeting: 'Hallo! Wie kann ich Ihnen heute helfen?',
+    conversationClosed: 'Dieses Gespräch wurde geschlossen.',
+    startNewChat: 'Neuen Chat starten',
+    endChat: 'Chat beenden',
+    endChatConfirm: 'Diesen Chat beenden?',
+    endChatYes: 'Ja, beenden',
+    cancel: 'Abbrechen',
+    youEndedChat: 'Sie haben den Chat beendet.',
+    chatReopened: 'Dieses Gespräch wurde wieder geöffnet.',
+    rateQuestion: 'Wie zufrieden sind Sie mit diesem Chat?',
+    rateLow: 'Nicht zufrieden',
+    rateHigh: 'Sehr zufrieden',
+    rateThanks: 'Vielen Dank für Ihre Bewertung!'
   },
   fr: {
     title: 'Chat en direct',
@@ -85,7 +117,19 @@ const translations = {
     serviceUnavailable: 'Le service de chat est actuellement indisponible. Veuillez réessayer plus tard.',
     translatedFrom: 'Traduit de',
     showOriginal: 'Afficher l\'original',
-    greeting: 'Bonjour ! Comment puis-je vous aider aujourd\'hui ?'
+    greeting: 'Bonjour ! Comment puis-je vous aider aujourd\'hui ?',
+    conversationClosed: 'Cette conversation est terminée.',
+    startNewChat: 'Nouvelle discussion',
+    endChat: 'Terminer la discussion',
+    endChatConfirm: 'Terminer cette discussion ?',
+    endChatYes: 'Oui, terminer',
+    cancel: 'Annuler',
+    youEndedChat: 'Vous avez terminé la discussion.',
+    chatReopened: 'Cette conversation a été rouverte.',
+    rateQuestion: 'Êtes-vous satisfait de cette discussion ?',
+    rateLow: 'Pas satisfait',
+    rateHigh: 'Très satisfait',
+    rateThanks: 'Merci pour votre évaluation !'
   },
   es: {
     title: 'Chat en vivo',
@@ -106,7 +150,19 @@ const translations = {
     serviceUnavailable: 'El servicio de chat no está disponible actualmente. Por favor inténtalo más tarde.',
     translatedFrom: 'Traducido de',
     showOriginal: 'Mostrar original',
-    greeting: '¡Hola! ¿Cómo puedo ayudarte hoy?'
+    greeting: '¡Hola! ¿Cómo puedo ayudarte hoy?',
+    conversationClosed: 'Esta conversación se ha cerrado.',
+    startNewChat: 'Iniciar nuevo chat',
+    endChat: 'Finalizar chat',
+    endChatConfirm: '¿Finalizar este chat?',
+    endChatYes: 'Sí, finalizar',
+    cancel: 'Cancelar',
+    youEndedChat: 'Has finalizado el chat.',
+    chatReopened: 'Esta conversación se ha reabierto.',
+    rateQuestion: '¿Qué tan satisfecho estás con este chat?',
+    rateLow: 'Nada satisfecho',
+    rateHigh: 'Muy satisfecho',
+    rateThanks: '¡Gracias por tu valoración!'
   },
   pt: {
     title: 'Chat ao vivo',
@@ -127,7 +183,19 @@ const translations = {
     serviceUnavailable: 'O serviço de chat está indisponível no momento. Por favor tente novamente mais tarde.',
     translatedFrom: 'Traduzido de',
     showOriginal: 'Mostrar original',
-    greeting: 'Olá! Como posso ajudá-lo hoje?'
+    greeting: 'Olá! Como posso ajudá-lo hoje?',
+    conversationClosed: 'Esta conversa foi encerrada.',
+    startNewChat: 'Iniciar nova conversa',
+    endChat: 'Encerrar conversa',
+    endChatConfirm: 'Encerrar esta conversa?',
+    endChatYes: 'Sim, encerrar',
+    cancel: 'Cancelar',
+    youEndedChat: 'Você encerrou a conversa.',
+    chatReopened: 'Esta conversa foi reaberta.',
+    rateQuestion: 'Qual é o seu grau de satisfação com esta conversa?',
+    rateLow: 'Nada satisfeito',
+    rateHigh: 'Muito satisfeito',
+    rateThanks: 'Obrigado pela sua avaliação!'
   },
   tr: {
     title: 'Canlı Sohbet',
@@ -150,7 +218,17 @@ const translations = {
     showOriginal: 'Orijinali göster',
     greeting: 'Merhaba! Bugün size nasıl yardımcı olabilirim?',
     conversationClosed: 'Bu görüşme kapatılmıştır.',
-    startNewChat: 'Yeni Sohbet'
+    startNewChat: 'Yeni Sohbet',
+    endChat: 'Konuşmayı bitir',
+    endChatConfirm: 'Konuşma bitirilsin mi?',
+    endChatYes: 'Evet, bitir',
+    cancel: 'Vazgeç',
+    youEndedChat: 'Konuşmayı bitirdiniz.',
+    chatReopened: 'Bu görüşme yeniden açıldı.',
+    rateQuestion: 'Bu görüşmeden ne kadar memnun kaldınız?',
+    rateLow: 'Hiç memnun değilim',
+    rateHigh: 'Çok memnunum',
+    rateThanks: 'Değerlendirmeniz için teşekkürler!'
   },
   zh: {
     title: '在线聊天',
@@ -171,7 +249,19 @@ const translations = {
     serviceUnavailable: '聊天服务暂时不可用，请稍后再试。',
     translatedFrom: '翻译自',
     showOriginal: '显示原文',
-    greeting: '您好！今天我能为您做什么？'
+    greeting: '您好！今天我能为您做什么？',
+    conversationClosed: '此对话已关闭。',
+    startNewChat: '开始新对话',
+    endChat: '结束对话',
+    endChatConfirm: '要结束此对话吗？',
+    endChatYes: '是，结束',
+    cancel: '取消',
+    youEndedChat: '您已结束对话。',
+    chatReopened: '此对话已重新开启。',
+    rateQuestion: '您对本次对话满意吗？',
+    rateLow: '不满意',
+    rateHigh: '非常满意',
+    rateThanks: '感谢您的评价！'
   },
   ja: {
     title: 'ライブチャット',
@@ -192,7 +282,19 @@ const translations = {
     serviceUnavailable: 'チャットサービスは現在利用できません。後でもう一度お試しください。',
     translatedFrom: '翻訳元：',
     showOriginal: '原文を表示',
-    greeting: 'こんにちは！本日はどのようにお手伝いできますか？'
+    greeting: 'こんにちは！本日はどのようにお手伝いできますか？',
+    conversationClosed: 'この会話は終了しました。',
+    startNewChat: '新しいチャットを開始',
+    endChat: 'チャットを終了',
+    endChatConfirm: 'このチャットを終了しますか？',
+    endChatYes: 'はい、終了する',
+    cancel: 'キャンセル',
+    youEndedChat: 'チャットを終了しました。',
+    chatReopened: 'この会話は再開されました。',
+    rateQuestion: 'このチャットにどの程度満足されましたか？',
+    rateLow: '不満',
+    rateHigh: 'とても満足',
+    rateThanks: '評価いただきありがとうございます！'
   },
   ko: {
     title: '실시간 채팅',
@@ -213,7 +315,19 @@ const translations = {
     serviceUnavailable: '채팅 서비스를 현재 이용할 수 없습니다. 나중에 다시 시도해 주세요.',
     translatedFrom: '번역 원본:',
     showOriginal: '원문 보기',
-    greeting: '안녕하세요! 오늘 무엇을 도와드릴까요?'
+    greeting: '안녕하세요! 오늘 무엇을 도와드릴까요?',
+    conversationClosed: '이 대화가 종료되었습니다.',
+    startNewChat: '새 채팅 시작',
+    endChat: '채팅 종료',
+    endChatConfirm: '이 채팅을 종료하시겠습니까?',
+    endChatYes: '예, 종료',
+    cancel: '취소',
+    youEndedChat: '채팅을 종료했습니다.',
+    chatReopened: '이 대화가 다시 열렸습니다.',
+    rateQuestion: '이번 채팅에 얼마나 만족하셨나요?',
+    rateLow: '불만족',
+    rateHigh: '매우 만족',
+    rateThanks: '평가해 주셔서 감사합니다!'
   },
   ar: {
     title: 'الدردشة المباشرة',
@@ -234,7 +348,19 @@ const translations = {
     serviceUnavailable: 'خدمة الدردشة غير متاحة حالياً. يرجى المحاولة لاحقاً.',
     translatedFrom: 'مترجم من',
     showOriginal: 'عرض الأصل',
-    greeting: 'مرحباً! كيف يمكنني مساعدتك اليوم؟'
+    greeting: 'مرحباً! كيف يمكنني مساعدتك اليوم؟',
+    conversationClosed: 'تم إغلاق هذه المحادثة.',
+    startNewChat: 'بدء محادثة جديدة',
+    endChat: 'إنهاء المحادثة',
+    endChatConfirm: 'هل تريد إنهاء هذه المحادثة؟',
+    endChatYes: 'نعم، إنهاء',
+    cancel: 'إلغاء',
+    youEndedChat: 'لقد أنهيت المحادثة.',
+    chatReopened: 'تمت إعادة فتح هذه المحادثة.',
+    rateQuestion: 'ما مدى رضاك عن هذه المحادثة؟',
+    rateLow: 'غير راضٍ',
+    rateHigh: 'راضٍ جدًا',
+    rateThanks: 'شكرًا على تقييمك!'
   },
   ru: {
     title: 'Онлайн-чат',
@@ -255,7 +381,19 @@ const translations = {
     serviceUnavailable: 'Чат-сервис временно недоступен. Пожалуйста, попробуйте позже.',
     translatedFrom: 'Переведено с',
     showOriginal: 'Показать оригинал',
-    greeting: 'Здравствуйте! Чем могу помочь?'
+    greeting: 'Здравствуйте! Чем могу помочь?',
+    conversationClosed: 'Этот разговор закрыт.',
+    startNewChat: 'Начать новый чат',
+    endChat: 'Завершить чат',
+    endChatConfirm: 'Завершить этот чат?',
+    endChatYes: 'Да, завершить',
+    cancel: 'Отмена',
+    youEndedChat: 'Вы завершили чат.',
+    chatReopened: 'Этот разговор снова открыт.',
+    rateQuestion: 'Насколько вы довольны этим чатом?',
+    rateLow: 'Недоволен',
+    rateHigh: 'Очень доволен',
+    rateThanks: 'Спасибо за вашу оценку!'
   },
   hi: {
     title: 'लाइव चैट',
@@ -276,7 +414,19 @@ const translations = {
     serviceUnavailable: 'चैट सेवा वर्तमान में अनुपलब्ध है। कृपया बाद में पुनः प्रयास करें।',
     translatedFrom: 'अनुवादित भाषा:',
     showOriginal: 'मूल दिखाएं',
-    greeting: 'नमस्ते! आज मैं आपकी कैसे मदद कर सकता हूँ?'
+    greeting: 'नमस्ते! आज मैं आपकी कैसे मदद कर सकता हूँ?',
+    conversationClosed: 'यह बातचीत बंद कर दी गई है।',
+    startNewChat: 'नई चैट शुरू करें',
+    endChat: 'चैट समाप्त करें',
+    endChatConfirm: 'यह चैट समाप्त करें?',
+    endChatYes: 'हाँ, समाप्त करें',
+    cancel: 'रद्द करें',
+    youEndedChat: 'आपने चैट समाप्त कर दी।',
+    chatReopened: 'यह बातचीत फिर से खोली गई है।',
+    rateQuestion: 'आप इस चैट से कितने संतुष्ट हैं?',
+    rateLow: 'संतुष्ट नहीं',
+    rateHigh: 'बहुत संतुष्ट',
+    rateThanks: 'आपकी रेटिंग के लिए धन्यवाद!'
   }
 }
 

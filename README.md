@@ -7,6 +7,7 @@ A lightweight, embeddable live chat widget for websites. Connects visitors to cu
 - **Real-time messaging** — WebSocket support via Laravel Reverb/Pusher with REST polling fallback
 - **AI assistant** — Automatic AI responses when no admin is available
 - **14 languages** — English, Dutch, German, French, Spanish, Portuguese, Turkish, Chinese, Japanese, Korean, Arabic, Russian, Hindi
+- **End and rate** — Visitors can end the chat and rate it from 1 (not satisfied) to 5 (very satisfied)
 - **Theming** — Light and dark themes out of the box
 - **Shadow DOM** — Fully encapsulated styles, no CSS conflicts with host page
 - **Tiny footprint** — Single JS file (~98KB), no external CSS needed
@@ -140,6 +141,8 @@ The widget communicates with a ChatPilot backend through these endpoints:
 | `POST` | `/api/v1/conversations/{id}/messages` | Send a message |
 | `POST` | `/api/v1/conversations/{id}/heartbeat` | Mark the visitor online |
 | `POST` | `/api/v1/conversations/{id}/offline` | Mark the visitor offline |
+| `POST` | `/api/v1/conversations/{id}/end` | End the conversation |
+| `POST` | `/api/v1/conversations/{id}/rating` | Rate an ended conversation from 1 to 5 |
 | `POST` | `/api/v1/conversations/{id}/broadcasting/auth` | Get permission for the private channel |
 
 ### WebSocket Events
@@ -153,6 +156,7 @@ Conversation events arrive on `private-conversation.{id}`, `AdminStatusChanged` 
 | `TypingStarted` | Agent is typing |
 | `AdminStatusChanged` | Agent online/offline status changed |
 | `MessageTranslated` | Translation completed |
+| `ConversationUpdated` | Conversation closed, reopened, archived or rated |
 
 ## License
 

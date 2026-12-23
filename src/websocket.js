@@ -6,7 +6,8 @@ const EVENTS = {
   MessageRead: 'App\\Events\\MessageRead',
   TypingStarted: 'App\\Events\\TypingStarted',
   AdminStatusChanged: 'App\\Events\\AdminStatusChanged',
-  MessageTranslated: 'App\\Events\\MessageTranslated'
+  MessageTranslated: 'App\\Events\\MessageTranslated',
+  ConversationUpdated: 'App\\Events\\ConversationUpdated'
 }
 
 export function createWebSocket(config) {
@@ -72,11 +73,20 @@ export function createWebSocket(config) {
     })
   }
 
+  // Leaves only the conversation; the site channel keeps reporting the admin status
+  function unsubscribeConversation() {
+    if (conversationChannel) {
+      conversationChannel.unbind_all()
+      pusher?.unsubscribe(conversationChannel.name)
+      conversationChannel = null
+    }
+    subscribed = false
+  }
+
   function subscribeConversation(conversationId) {
     if (!pusher) connect()
-    if (conversationChannel) conversationChannel.unbind_all()
+    unsubscribeConversation()
 
-    subscribed = false
     conversationChannel = pusher.subscribe(`private-conversation.${conversationId}`)
     conversationChannel.bind('pusher:subscription_succeeded', () => { subscribed = true })
     conversationChannel.bind('pusher:subscription_error', () => { subscribed = false })
@@ -87,12 +97,14 @@ export function createWebSocket(config) {
     conversationChannel.bind(EVENTS.TypingStarted, (data) => emit('typing', data))
 
     conversationChannel.bind(EVENTS.MessageTranslated, (data) => emit('translated', data))
+    conversationChannel.bind(EVENTS.ConversationUpdated, (data) => emit('conversation', data))
 
     // Also listen for short event names (in case broadcastAs() is used)
     conversationChannel.bind('MessageSent', (data) => emit('message', data.message))
     conversationChannel.bind('MessageRead', (data) => emit('read', data))
     conversationChannel.bind('TypingStarted', (data) => emit('typing', data))
     conversationChannel.bind('MessageTranslated', (data) => emit('translated', data))
+    conversationChannel.bind('ConversationUpdated', (data) => emit('conversation', data))
   }
 
   function subscribeSite(siteId) {
@@ -105,10 +117,7 @@ export function createWebSocket(config) {
   }
 
   function disconnect() {
-    if (conversationChannel) {
-      conversationChannel.unbind_all()
-      conversationChannel = null
-    }
+    unsubscribeConversation()
     if (siteChannel) {
       siteChannel.unbind_all()
       siteChannel = null
@@ -118,8 +127,7 @@ export function createWebSocket(config) {
       pusher = null
     }
     connected = false
-    subscribed = false
   }
 
-  return { on, connect, subscribeConversation, subscribeSite, disconnect, isConnected }
+  return { on, connect, subscribeConversation, unsubscribeConversation, subscribeSite, disconnect, isConnected }
 }

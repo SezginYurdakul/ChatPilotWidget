@@ -114,6 +114,15 @@ export function createApiClient(apiUrl, siteKey) {
       return request('POST', `/v1/conversations/${conversationId}/messages`, body)
     },
 
+    async endConversation(conversationId) {
+      return request('POST', `/v1/conversations/${conversationId}/end`)
+    },
+
+    // rating: 1 (not satisfied) to 5 (very satisfied)
+    async rateConversation(conversationId, rating) {
+      return request('POST', `/v1/conversations/${conversationId}/rating`, { rating })
+    },
+
     // Permission to listen to the private channel of this visitor's conversation
     async authorizeChannel(conversationId, socketId, channelName) {
       return request('POST', `/v1/conversations/${conversationId}/broadcasting/auth`, {

@@ -378,6 +378,79 @@
   background: var(--cp-primary-dark);
 }
 
+/* End chat and rating */
+.cp-end-btn {
+  display: block;
+  margin: 0 auto 10px;
+  background: none;
+  border: none;
+  color: var(--cp-text-secondary);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cp-end-btn:hover { color: var(--cp-text); }
+
+.cp-rate-question {
+  color: var(--cp-text);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.cp-end-actions,
+.cp-rate-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cp-end-yes,
+.cp-end-cancel,
+.cp-rate-btn {
+  border: 1px solid var(--cp-border);
+  border-radius: 8px;
+  background: var(--cp-bg-alt);
+  color: var(--cp-text);
+  font-size: 13px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.cp-end-yes {
+  background: var(--cp-primary);
+  border-color: var(--cp-primary);
+  color: white;
+}
+
+.cp-rate-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cp-rate-btn:hover:not(:disabled) {
+  background: var(--cp-primary);
+  border-color: var(--cp-primary);
+  color: white;
+}
+
+.cp-end-yes:disabled,
+.cp-rate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.cp-rate-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 260px;
+  margin: 6px auto 14px;
+  color: var(--cp-text-secondary);
+  font-size: 11px;
+}
+
 /* Offline Status */
 .cp-status.offline::before { background: var(--cp-text-secondary); }
 

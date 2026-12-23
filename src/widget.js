@@ -3,6 +3,12 @@ const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const TYPING_TIMEOUT_MS = 45000
 // The server marks a visitor offline 30 seconds after the last heartbeat
 const HEARTBEAT_INTERVAL_MS = 10000
+// The server writes these system messages in English; show them in the visitor's language
+const SYSTEM_MESSAGES = {
+  'This conversation has been closed.': 'conversationClosed',
+  'This conversation has been reopened.': 'chatReopened',
+  'The visitor ended the conversation.': 'youEndedChat'
+}
 
 export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   // State
@@ -17,6 +23,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   let inputValue = ''
   let conversationStatus = 'active'
   let greeting = ''
+  let confirmingEnd = false
+  let hasRated = false
   const showOriginalSet = new Set() // message IDs where user toggled to see original
   const LANGUAGE_STORAGE_KEY = "chatpilot_language"
   const LANGUAGE_OPTIONS = i18n.getSupportedLanguages ? i18n.getSupportedLanguages() : ["en", "tr", "nl"]
@@ -88,16 +96,41 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     document.body.appendChild(host)
     window.addEventListener('pagehide', goOffline)
 
+    bindWebSocket()
+
     const session = api.getSession()
     if (session?.conversationId) {
       hasConversation = true
       loadMessages(session.conversationId)
-      connectWebSocket(session.conversationId)
+      ws.subscribeConversation(session.conversationId)
       startPolling(session.conversationId)
       startHeartbeat(session.conversationId)
     }
 
     render()
+  }
+
+  // Keep this screen in step when the conversation is ended or reopened
+  function applyConversationStatus(status) {
+    if (!status || status === conversationStatus) return
+    const wasClosed = conversationStatus === 'closed'
+    conversationStatus = status
+
+    if (status === 'closed') {
+      stopPolling()
+      setTyping(false)
+    } else if (wasClosed) {
+      hasRated = false
+      const session = api.getSession()
+      if (session?.conversationId) {
+        api.saveSession({ ...session, askRating: false })
+        startPolling(session.conversationId)
+      }
+    }
+    confirmingEnd = false
+    errorMsg = null
+    render()
+    scrollToBottom()
   }
 
   function startPolling(conversationId) {
@@ -162,13 +195,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     try {
       const data = await api.getMessages(conversationId, null, i18n.getLanguage())
       messages = (data.messages || data.data || data || []).map(normalizeMessage)
-      if (data.conversation_status) {
-        const wasOpen = conversationStatus === 'active'
-        conversationStatus = data.conversation_status
-        if (wasOpen && conversationStatus === 'closed') {
-          stopPolling()
-        }
-      }
+      applyConversationStatus(data.conversation_status)
       updateUnread()
       render()
       scrollToBottom()
@@ -178,6 +205,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
         api.clearSession()
         hasConversation = false
         messages = []
+        conversationStatus = 'active'
         render()
       }
       // Network errors: silently fail, polling will retry
@@ -189,15 +217,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     try {
       const data = await api.getMessages(conversationId, null, i18n.getLanguage())
       if (data.conversation_status && data.conversation_status !== conversationStatus) {
-        conversationStatus = data.conversation_status
-        if (conversationStatus === 'closed') {
-          stopPolling()
-        }
-        // Status changed — need full re-render for header + input area
-        const fetched2 = (data.messages || data.data || data || []).map(normalizeMessage)
-        messages = fetched2
-        render()
-        scrollToBottom()
+        messages = (data.messages || data.data || data || []).map(normalizeMessage)
+        applyConversationStatus(data.conversation_status)
         return
       }
       const fetched = (data.messages || data.data || data || []).map(normalizeMessage)
@@ -247,9 +268,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     }
   }
 
-  function connectWebSocket(conversationId) {
-    ws.subscribeConversation(conversationId)
-
+  // Once per widget: the handlers serve every conversation the visitor starts
+  function bindWebSocket() {
     ws.on('message', (msg) => {
       const normalized = normalizeMessage(msg)
       if (!messages.find(m => m.id === normalized.id)) {
@@ -287,6 +307,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
         renderMessagesOnly()
       }
     })
+
+    ws.on('conversation', (data) => applyConversationStatus(data.status))
 
     ws.on('adminStatus', (data) => {
       applyAdminStatus(data.online)
@@ -334,7 +356,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
         language: i18n.getLanguage()
       })
       hasConversation = true
-      connectWebSocket(session.conversationId)
+      ws.subscribeConversation(session.conversationId)
       startPolling(session.conversationId)
       startHeartbeat(session.conversationId)
       render()
@@ -416,6 +438,9 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
       } else if (err.code === 'SERVICE_UNAVAILABLE') {
         errorMsg = i18n.t('serviceUnavailable')
         showError()
+      } else if (err.status === 403) {
+        // Ended in the meantime: load the current state
+        loadMessages(session.conversationId)
       } else {
         errorMsg = err.message || i18n.t('serviceUnavailable')
         showError()
@@ -442,13 +467,57 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     goOffline()
     stopHeartbeat()
     stopPolling()
-    stopPresencePolling()
-    ws.disconnect()
+    ws.unsubscribeConversation()
     api.clearSession()
     hasConversation = false
     messages = []
     conversationStatus = 'active'
+    hasRated = false
+    inputValue = ''
+    errorMsg = null
     render()
+  }
+
+  function setConfirmingEnd(value) {
+    confirmingEnd = value
+    renderInputAreaOnly()
+  }
+
+  async function handleEndChat() {
+    const session = api.getSession()
+    if (!session?.conversationId) return
+    shadow.querySelector('.cp-end-yes').disabled = true
+
+    try {
+      const data = await api.endConversation(session.conversationId)
+      // Remember the question, so it is still there after a page change
+      api.saveSession({ ...session, askRating: true })
+      if (conversationStatus === 'closed') {
+        renderInputAreaOnly() // the live update arrived first
+      } else {
+        applyConversationStatus(data.conversation_status)
+      }
+    } catch {
+      errorMsg = i18n.t('serviceUnavailable')
+      setConfirmingEnd(false)
+    }
+  }
+
+  async function handleRate(rating) {
+    const session = api.getSession()
+    if (!session?.conversationId) return
+    const buttons = shadow.querySelectorAll('.cp-rate-btn')
+    buttons.forEach(btn => { btn.disabled = true })
+
+    try {
+      await api.rateConversation(session.conversationId, rating)
+      api.saveSession({ ...session, askRating: false })
+      hasRated = true
+      errorMsg = null
+    } catch {
+      errorMsg = i18n.t('serviceUnavailable')
+    }
+    renderInputAreaOnly()
   }
 
   function handleDismissError() {
@@ -460,7 +529,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
 
   function renderMessageBubble(msg) {
     if (msg.sender === 'system') {
-      return `<div class="cp-msg system"><div class="cp-msg-content"><p>${escapeHtml(msg.text)}</p></div></div>`
+      return `<div class="cp-msg system"><div class="cp-msg-content"><p>${escapeHtml(SYSTEM_MESSAGES[msg.text] ? i18n.t(SYSTEM_MESSAGES[msg.text]) : msg.text)}</p></div></div>`
     }
 
     const isVisitor = msg.sender === 'visitor'
@@ -627,22 +696,55 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
 
   function renderInputArea() {
     if (conversationStatus === 'closed') {
-      return `<div class="cp-input-area cp-closed-area">
-        <p class="cp-closed-msg">${i18n.t('conversationClosed')}</p>
+      let status = `<p class="cp-closed-msg">${i18n.t('conversationClosed')}</p>`
+      if (hasRated) {
+        status = `<p class="cp-closed-msg" role="status">${i18n.t('rateThanks')}</p>`
+      } else if (api.getSession()?.askRating) {
+        const buttons = [1, 2, 3, 4, 5]
+          .map(n => `<button class="cp-rate-btn" data-rating="${n}" aria-label="${n} / 5">${n}</button>`)
+          .join('')
+        status = `<div class="cp-rating" role="group" aria-label="${i18n.t('rateQuestion')}">
+          <p class="cp-rate-question">${i18n.t('rateQuestion')}</p>
+          <div class="cp-rate-buttons">${buttons}</div>
+          <div class="cp-rate-scale"><span>1 = ${i18n.t('rateLow')}</span><span>5 = ${i18n.t('rateHigh')}</span></div>
+        </div>`
+      }
+      return `<div class="cp-input-area cp-closed-area">${renderError()}${status}
         <button class="cp-new-chat-btn">${i18n.t('startNewChat')}</button>
       </div>`
     }
 
-    let html = '<div class="cp-input-area">'
-    if (errorMsg) {
-      html += `<div class="cp-error"><span>${errorMsg}</span><button class="cp-error-dismiss">&times;</button></div>`
+    if (confirmingEnd) {
+      return `<div class="cp-input-area cp-closed-area">
+        <p class="cp-rate-question">${i18n.t('endChatConfirm')}</p>
+        <div class="cp-end-actions">
+          <button class="cp-end-yes">${i18n.t('endChatYes')}</button>
+          <button class="cp-end-cancel">${i18n.t('cancel')}</button>
+        </div>
+      </div>`
     }
+
+    let html = `<div class="cp-input-area">${renderError()}`
     html += `<div class="cp-char-counter" style="display:none"></div>
       <form class="cp-input-form">
         <input type="text" class="cp-msg-input" placeholder="${i18n.t('placeholder')}" maxlength="1000">
         <button type="submit">${i18n.t('send')}</button>
-      </form></div>`
+      </form>
+      <button class="cp-end-btn">${i18n.t('endChat')}</button></div>`
     return html
+  }
+
+  function renderError() {
+    if (!errorMsg) return ''
+    return `<div class="cp-error"><span>${errorMsg}</span><button class="cp-error-dismiss">&times;</button></div>`
+  }
+
+  function renderInputAreaOnly() {
+    const inputArea = shadow.querySelector('.cp-input-area')
+    if (!inputArea) return
+    inputArea.outerHTML = renderInputArea()
+    bindInputArea()
+    scrollToBottom()
   }
 
   function bindTranslateToggles() {
@@ -676,26 +778,35 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
       })
     }
 
-    const newChatBtn = shadow.querySelector('.cp-new-chat-btn')
-    if (newChatBtn) newChatBtn.addEventListener('click', handleNewChat)
-
     const nameForm = shadow.querySelector('.cp-name-form form')
     if (nameForm) nameForm.addEventListener('submit', handleNameSubmit)
+
+    bindInputArea()
+    bindTranslateToggles()
+    scrollToBottom()
+  }
+
+  function bindInputArea() {
+    shadow.querySelector('.cp-new-chat-btn')?.addEventListener('click', handleNewChat)
+    shadow.querySelector('.cp-end-btn')?.addEventListener('click', () => setConfirmingEnd(true))
+    shadow.querySelector('.cp-end-cancel')?.addEventListener('click', () => setConfirmingEnd(false))
+    shadow.querySelector('.cp-end-yes')?.addEventListener('click', handleEndChat)
+    shadow.querySelectorAll('.cp-rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleRate(Number(btn.dataset.rating)))
+    })
 
     const msgForm = shadow.querySelector('.cp-input-form')
     if (msgForm) msgForm.addEventListener('submit', handleSendMessage)
 
     const msgInput = shadow.querySelector('.cp-msg-input')
     if (msgInput) {
+      msgInput.value = inputValue // keep a half-written message
       msgInput.addEventListener('input', handleInputChange)
       msgInput.focus()
     }
 
     const dismissBtn = shadow.querySelector('.cp-error-dismiss')
     if (dismissBtn) dismissBtn.addEventListener('click', handleDismissError)
-
-    bindTranslateToggles()
-    scrollToBottom()
   }
 
   function escapeHtml(str) {
