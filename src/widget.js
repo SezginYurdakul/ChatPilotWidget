@@ -1,5 +1,6 @@
 const CHAT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+const TYPING_TIMEOUT_MS = 45000
 
 export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   // State
@@ -9,6 +10,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   let unreadCount = 0
   let isAdminOnline = false
   let isTyping = false
+  let typingTimer = null
   let errorMsg = null
   let inputValue = ''
   let conversationStatus = 'active'
@@ -182,7 +184,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
               unreadCount++
             }
           })
-          isTyping = false
+          setTyping(false)
           renderMessagesOnly()
           updateBadge()
           scrollToBottom()
@@ -205,6 +207,18 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     }
   }
 
+  function setTyping(value) {
+    clearTimeout(typingTimer)
+    isTyping = value
+    // Hide the indicator if no reply ever arrives
+    if (value) {
+      typingTimer = setTimeout(() => {
+        isTyping = false
+        renderMessagesOnly()
+      }, TYPING_TIMEOUT_MS)
+    }
+  }
+
   function connectWebSocket(conversationId) {
     ws.subscribeConversation(conversationId)
 
@@ -217,7 +231,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
         if (!isOpen && normalized.sender !== 'visitor') {
           unreadCount++
         }
-        isTyping = false
+        setTyping(false)
         renderMessagesOnly()
         updateBadge()
         scrollToBottom()
@@ -226,7 +240,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
 
     ws.on('typing', (data) => {
       if (data.sender_type !== 'visitor') {
-        isTyping = true
+        setTyping(true)
         renderMessagesOnly()
         scrollToBottom()
       }
@@ -662,6 +676,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     },
     startPresencePolling,
     destroy() {
+      clearTimeout(typingTimer)
       stopPolling()
       stopPresencePolling()
       ws.disconnect()

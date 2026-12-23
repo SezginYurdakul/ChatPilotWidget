@@ -275,6 +275,7 @@
 .cp-msg.received { align-self: flex-start; }
 
 .cp-msg-content {
+  min-width: 0;
   padding: 10px 14px;
   border-radius: 16px;
 }
@@ -294,7 +295,7 @@
 
 .cp-msg-content p {
   margin: 0;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
