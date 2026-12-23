@@ -1,6 +1,8 @@
 const CHAT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
 const TYPING_TIMEOUT_MS = 45000
+// The server marks a visitor offline 30 seconds after the last heartbeat
+const HEARTBEAT_INTERVAL_MS = 10000
 
 export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   // State
@@ -42,6 +44,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   let host, shadow, container
   let pollInterval = null
   let presencePollInterval = null
+  let heartbeatInterval = null
+  let heartbeatConversationId = null
 
   function applyAdminStatus(nextOnline) {
     const normalized = Boolean(nextOnline)
@@ -82,6 +86,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     shadow.appendChild(container)
 
     document.body.appendChild(host)
+    window.addEventListener('pagehide', goOffline)
 
     const session = api.getSession()
     if (session?.conversationId) {
@@ -89,6 +94,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
       loadMessages(session.conversationId)
       connectWebSocket(session.conversationId)
       startPolling(session.conversationId)
+      startHeartbeat(session.conversationId)
     }
 
     render()
@@ -130,6 +136,27 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     }
   }
 
+  // Tell the admin panel that this visitor is on the page
+  function startHeartbeat(conversationId) {
+    stopHeartbeat()
+    heartbeatConversationId = conversationId
+    const beat = () => api.sendHeartbeat(conversationId).catch(() => {})
+    beat()
+    heartbeatInterval = setInterval(beat, HEARTBEAT_INTERVAL_MS)
+  }
+
+  function stopHeartbeat() {
+    clearInterval(heartbeatInterval)
+    heartbeatInterval = null
+    heartbeatConversationId = null
+  }
+
+  function goOffline() {
+    if (heartbeatConversationId) {
+      api.sendOffline(heartbeatConversationId).catch(() => {})
+    }
+  }
+
   // Full load — used on init only
   async function loadMessages(conversationId) {
     try {
@@ -147,6 +174,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
       scrollToBottom()
     } catch (err) {
       if (err.status === 401 || err.status === 403 || err.status === 404) {
+        stopHeartbeat()
         api.clearSession()
         hasConversation = false
         messages = []
@@ -308,12 +336,17 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
       hasConversation = true
       connectWebSocket(session.conversationId)
       startPolling(session.conversationId)
+      startHeartbeat(session.conversationId)
       render()
     } catch (err) {
       btn.disabled = false
-      errorMsg = err.code === 'SERVICE_UNAVAILABLE'
-        ? i18n.t('serviceUnavailable')
-        : (err.message || i18n.t('serviceUnavailable'))
+      if (err.code === 'SERVICE_UNAVAILABLE') {
+        errorMsg = i18n.t('serviceUnavailable')
+      } else if (err.code === 'RATE_LIMITED') {
+        errorMsg = i18n.t('rateLimitCooldown')
+      } else {
+        errorMsg = err.message || i18n.t('serviceUnavailable')
+      }
       // Show error in name form area
       let errDiv = shadow.querySelector('.cp-name-form .cp-error')
       if (!errDiv) {
@@ -363,6 +396,7 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     } catch (err) {
       messages = messages.filter(m => m.id !== tempMsg.id)
       if (err.code === 'UNAUTHORIZED') {
+        stopHeartbeat()
         api.clearSession()
         hasConversation = false
         messages = []
@@ -405,6 +439,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
   }
 
   function handleNewChat() {
+    goOffline()
+    stopHeartbeat()
     stopPolling()
     stopPresencePolling()
     ws.disconnect()
@@ -676,6 +712,9 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     },
     startPresencePolling,
     destroy() {
+      window.removeEventListener('pagehide', goOffline)
+      goOffline()
+      stopHeartbeat()
       clearTimeout(typingTimer)
       stopPolling()
       stopPresencePolling()

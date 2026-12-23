@@ -20,7 +20,7 @@ export function createApiClient(apiUrl, siteKey) {
     localStorage.removeItem(STORAGE_KEY)
   }
 
-  async function request(method, path, body = null) {
+  async function request(method, path, body = null, options = {}) {
     const session = getSession()
     const headers = {
       'Content-Type': 'application/json',
@@ -36,7 +36,8 @@ export function createApiClient(apiUrl, siteKey) {
       const fetchOptions = {
         method,
         headers,
-        body: body ? JSON.stringify(body) : null
+        body: body ? JSON.stringify(body) : null,
+        ...options
       }
       if (method === 'GET' && path === '/v1/site/config') {
         fetchOptions.cache = 'no-store'
@@ -111,6 +112,15 @@ export function createApiClient(apiUrl, siteKey) {
       const body = { text }
       if (language) body.language = language
       return request('POST', `/v1/conversations/${conversationId}/messages`, body)
+    },
+
+    async sendHeartbeat(conversationId) {
+      return request('POST', `/v1/conversations/${conversationId}/heartbeat`)
+    },
+
+    // keepalive lets the request finish while the page is closing
+    async sendOffline(conversationId) {
+      return request('POST', `/v1/conversations/${conversationId}/offline`, null, { keepalive: true })
     }
   }
 }
