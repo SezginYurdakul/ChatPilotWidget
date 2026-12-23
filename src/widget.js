@@ -466,7 +466,8 @@ export function createWidget({ api, ws, i18n, position = 'bottom-right' }) {
     const isVisitor = msg.sender === 'visitor'
     const isAi = msg.sender === 'ai'
     const visitorLang = i18n.getLanguage()
-    const hasTranslation = !isVisitor && msg.translations && msg.translations[visitorLang]
+    const translation = msg.translations?.[visitorLang]
+    const hasTranslation = !isVisitor && translation && translation !== msg.text
     const showingOriginal = showOriginalSet.has(msg.id)
     const displayText = (hasTranslation && !showingOriginal) ? msg.translations[visitorLang] : msg.text
 

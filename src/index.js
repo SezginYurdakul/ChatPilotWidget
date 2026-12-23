@@ -23,6 +23,7 @@ const ChatPilotWidget = {
     const i18n = createI18n(language)
     const ws = createWebSocket({
       apiUrl,
+      authorizeChannel: api.authorizeChannel,
       wsKey: wsKey || 'chatpilot-reverb-key',
       wsPort,
       forceTLS: forceTLS ?? apiUrl.startsWith('https')

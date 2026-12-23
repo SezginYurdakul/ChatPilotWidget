@@ -138,8 +138,13 @@ The widget communicates with a ChatPilot backend through these endpoints:
 | `POST` | `/api/v1/conversations` | Create a new conversation |
 | `GET` | `/api/v1/conversations/{id}/messages` | Fetch messages |
 | `POST` | `/api/v1/conversations/{id}/messages` | Send a message |
+| `POST` | `/api/v1/conversations/{id}/heartbeat` | Mark the visitor online |
+| `POST` | `/api/v1/conversations/{id}/offline` | Mark the visitor offline |
+| `POST` | `/api/v1/conversations/{id}/broadcasting/auth` | Get permission for the private channel |
 
 ### WebSocket Events
+
+Conversation events arrive on `private-conversation.{id}`, `AdminStatusChanged` on the public `site.{siteId}` channel. If the private channel can't be joined, the widget polls instead.
 
 | Event | Description |
 |-------|-------------|

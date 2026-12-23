@@ -114,6 +114,14 @@ export function createApiClient(apiUrl, siteKey) {
       return request('POST', `/v1/conversations/${conversationId}/messages`, body)
     },
 
+    // Permission to listen to the private channel of this visitor's conversation
+    async authorizeChannel(conversationId, socketId, channelName) {
+      return request('POST', `/v1/conversations/${conversationId}/broadcasting/auth`, {
+        socket_id: socketId,
+        channel_name: channelName
+      })
+    },
+
     async sendHeartbeat(conversationId) {
       return request('POST', `/v1/conversations/${conversationId}/heartbeat`)
     },

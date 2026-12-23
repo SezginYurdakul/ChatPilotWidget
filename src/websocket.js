@@ -10,7 +10,7 @@ const EVENTS = {
 }
 
 export function createWebSocket(config) {
-  const { apiUrl, wsKey, wsPort, forceTLS = false } = config
+  const { apiUrl, wsKey, wsPort, forceTLS = false, authorizeChannel } = config
 
   const url = new URL(apiUrl)
   const wsHost = url.hostname
@@ -19,6 +19,7 @@ export function createWebSocket(config) {
   let conversationChannel = null
   let siteChannel = null
   let connected = false
+  let subscribed = false
   const listeners = {}
 
   function on(event, callback) {
@@ -32,8 +33,9 @@ export function createWebSocket(config) {
     }
   }
 
+  // True only when conversation messages really arrive here; the widget polls otherwise
   function isConnected() {
-    return connected
+    return connected && subscribed
   }
 
   function connect() {
@@ -46,6 +48,13 @@ export function createWebSocket(config) {
       forceTLS,
       enabledTransports: ['ws'],
       disableStats: true,
+      channelAuthorization: {
+        customHandler: ({ socketId, channelName }, callback) => {
+          authorizeChannel(channelName.replace('private-conversation.', ''), socketId, channelName)
+            .then(data => callback(null, data))
+            .catch(error => callback(error, null))
+        }
+      },
       cluster: 'mt1'
     })
 
@@ -67,7 +76,10 @@ export function createWebSocket(config) {
     if (!pusher) connect()
     if (conversationChannel) conversationChannel.unbind_all()
 
-    conversationChannel = pusher.subscribe(`conversation.${conversationId}`)
+    subscribed = false
+    conversationChannel = pusher.subscribe(`private-conversation.${conversationId}`)
+    conversationChannel.bind('pusher:subscription_succeeded', () => { subscribed = true })
+    conversationChannel.bind('pusher:subscription_error', () => { subscribed = false })
 
     // Listen with Laravel's fully-qualified event names
     conversationChannel.bind(EVENTS.MessageSent, (data) => emit('message', data.message))
@@ -87,7 +99,7 @@ export function createWebSocket(config) {
     if (!pusher) connect()
     if (siteChannel) siteChannel.unbind_all()
 
-    siteChannel = pusher.subscribe(`admin.site.${siteId}`)
+    siteChannel = pusher.subscribe(`site.${siteId}`)
     siteChannel.bind(EVENTS.AdminStatusChanged, (data) => emit('adminStatus', data))
     siteChannel.bind('AdminStatusChanged', (data) => emit('adminStatus', data))
   }
@@ -106,6 +118,7 @@ export function createWebSocket(config) {
       pusher = null
     }
     connected = false
+    subscribed = false
   }
 
   return { on, connect, subscribeConversation, subscribeSite, disconnect, isConnected }
